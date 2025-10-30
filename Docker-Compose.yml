@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: event
+    ports:
+      - "3307:3306"   # expose on 3307 to avoid conflict with local MySQL
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: event-backend
+    depends_on:
+      - db
+    volumes:
+      - ~/.m2:/root/.m2
+    ports:
+      - "8080:8080"   # backend should run on 8080 (not 3306!)
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: event-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
